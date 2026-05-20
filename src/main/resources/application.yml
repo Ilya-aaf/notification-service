@@ -1,0 +1,41 @@
+server:
+  port: ${ITM_PLATFORM_NOTIFICATION_SERVICE_PORT:8082}
+  servlet:
+    context-path: /${spring.application.name}
+
+db-schema: notification_inbox
+
+logging:
+  level:
+    com.itm.space.ilyaaaf.notificationservice: INFO
+
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:${ITM_PLATFORM_DATABASE_URL:postgresql://localhost:5432/postgres}?currentSchema=${db-schema}&ApplicationName=${spring.application.name}
+    username: ${ITM_PLATFORM_DATABASE_USERNAME:postgres}
+    password: ${ITM_PLATFORM_DATABASE_PASSWORD:postgres}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+    open-in-view: false
+
+  kafka:
+    bootstrap-servers: ${ITM_PLATFORM_KAFKA_HOST:localhost:9092}
+    consumer:
+      group-id: ${spring.application.name}-ilyaaaf-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+
+inbox:
+  batch-size: 50
+  delay-ms: 1000
